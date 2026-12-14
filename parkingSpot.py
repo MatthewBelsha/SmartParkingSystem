@@ -52,6 +52,7 @@ class ParkingSpot:
         if self.is_available():
             raise ValueError("Parking spot is already empty.")
         self.vehicle = None
+        vehicle = self.vehicle
 
     #Returns a string representation of the parking spot
     # including its ID, size, and availability status

@@ -24,7 +24,7 @@ class ApiError(Exception):
 class ClientOperationService:
 	"""Validate requests and apply booking state transitions."""
 
-	ALLOWED_CAR_SIZES = {"Small", "Medium", "Large"}
+	ALLOWED_CAR_SIZES = {"Compact", "Medium", "Large"}
 	ALLOWED_DURATIONS = {1, 2, 4, 8}
 	PHONE_PATTERN = re.compile(r"[+0-9(). \-]{7,24}")
 
@@ -103,7 +103,7 @@ class ClientOperationService:
 		if not car_number or len(car_number) > 15:
 			raise ApiError(400, "Car number is required and must be 15 characters or fewer.")
 		if not isinstance(car_size, str) or car_size not in self.ALLOWED_CAR_SIZES:
-			raise ApiError(400, "Car size must be Small, Medium, or Large.")
+			raise ApiError(400, "Car size must be Compact, Medium, or Large.")
 		if not self.PHONE_PATTERN.fullmatch(phone_number):
 			raise ApiError(400, "Enter a valid phone number.")
 		if isinstance(duration_value, bool):

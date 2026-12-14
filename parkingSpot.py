@@ -9,7 +9,7 @@ import Vehicle_Class
 
 #Constructor for the ParkingSpot class
 class ParkingSpot:
-    def __init__(self, id, size):
+    def __init__(self, id, size, accessible=False):
         
         #Validates the size and spot_id parameters
         if size not in ("compact", "medium", "large"):

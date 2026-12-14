@@ -3,33 +3,30 @@ from parkingSpot import ParkingSpot
 from parkingLot import ParkingLot
 
 
+def initialize_parking_lot():
+    return ParkingLot(spots=[
+        ParkingSpot(1, "compact"),
+        ParkingSpot(2, "large"),
+        ParkingSpot(3, "compact", accessible=True),
+        ParkingSpot(4, "large", accessible=True),
+        ParkingSpot(5, "compact"),
+        ParkingSpot(6, "large"),
+    ])
+
 def display_menu():
     print("\n========== SMART PARKING SYSTEM ==========")
     print("1. Park a vehicle")
     print("2. Release a vehicle")
-    print("3. Display all parking spots")
-    print("4. Display available parking spots")
+    print("3. Display indoor parking spots")
+    print("4. Display outdoor parking spots")
     print("5. Display parked vehicles")
     print("6. Exit")
     print("==========================================")
 
 
-def initialize_parking_lot():
-    spots = [
-        ParkingSpot("P1", "compact", True, False),
-        ParkingSpot("P2", "large", True, False),
-        ParkingSpot("P3", "compact", True, True),
-        ParkingSpot("P4", "large", True, True),
-        ParkingSpot("P5", "compact", True, False),
-        ParkingSpot("P6", "large", True, False)
-    ]
-
-    return ParkingLot(spots)
-
-
 def register_vehicle(parking_lot):
     plate = input("Enter license plate: ")
-    size = input("Enter vehicle size (compact/large): ")
+    size = input("Enter vehicle size (compact / medium / large): ")
 
     while True:
         answer = input(
@@ -65,6 +62,9 @@ def release_vehicle(parking_lot):
 
 def main():
     parking_lot = initialize_parking_lot()
+
+    #exception handlers InvalidVehicleError,InvalidParkingSpotError,ParkingFullError    
+
 
     while True:
         display_menu()

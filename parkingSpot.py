@@ -30,9 +30,13 @@ class ParkingSpot:
     
     #checks if the vehicle can fit in the parking spot
     def size_check(self, vehicle_size):
-        sizes = {"compact": 1, "medium": 2, "large": 3}
+        sizes = Vehicle_Class.SIZE_ORDER
         return sizes[vehicle_size] <= sizes[self.size]
-        
+
+    def can_fit(self, vehicle):
+        return self.size_check(vehicle.size) and (
+        not vehicle.handicap or self.accessible)
+
 
     #Checks if the part spot is occupied and returns a valueError if 
     # the spot is occupied or if the vehicle is too large for the spot
@@ -61,5 +65,5 @@ class ParkingSpot:
         if self.is_available():
             status = "Available"
         else:
-            status = f"Occupied by {self.vehicle.license_plate}"
+            status = f"Occupied by {self.vehicle.plate}"
         return f"Spot {self.id} ({self.size}): {status}"

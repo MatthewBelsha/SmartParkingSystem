@@ -20,6 +20,7 @@ class ParkingSpot:
             raise ValueError("Spot ID must be a positive integer.")
         self.id = id
         self.size = size
+        self.accessible = accessible
         #initialize the spot as empty
         self.vehicle = None
     
@@ -41,6 +42,9 @@ class ParkingSpot:
         if not self.size_check(vehicle.size):
             raise ValueError("Vehicle size is too large for this parking spot.")
 
+        if vehicle.handicap and not self.accessible:
+            raise ValueError("Vehicle requires accessible parking, but this spot is not accessible.")
+
         self.vehicle = vehicle
 
     #Releases the vehicle from the parking spot and returns the vehicle object
@@ -48,8 +52,6 @@ class ParkingSpot:
         if self.is_available():
             raise ValueError("Parking spot is already empty.")
         self.vehicle = None
-
-        return vehicle
 
     #Returns a string representation of the parking spot
     # including its ID, size, and availability status

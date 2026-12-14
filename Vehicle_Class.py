@@ -1,3 +1,9 @@
+SIZE_ORDER = {"compact": 1, "medium": 2, "large": 3}
+
+
+class InvalidVehicleError(ValueError):
+    pass
+
 
 class Vehicle:
 
@@ -7,8 +13,6 @@ class Vehicle:
         self.__handicap = handicap
 
         self.validate()
-
-
         self.__plate = self.__plate.strip().upper()
         self.__size = self.__size.strip().lower()
 
@@ -19,8 +23,8 @@ class Vehicle:
         if not isinstance(self.__size, str):
             raise InvalidVehicleError("Vehicle size must be a string.")
 
-        if self.__size.strip().lower() not in ("compact", "large"):
-            raise InvalidVehicleError("Vehicle size must be compact or large.")
+        if self.__size.strip().lower() not in SIZE_ORDER:
+            raise InvalidVehicleError("Vehicle size must be compact, medium, or large.")
 
         if not isinstance(self.__handicap, bool):
             raise InvalidVehicleError("Handicap status must be True or False.")

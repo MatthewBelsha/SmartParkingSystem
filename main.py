@@ -1,6 +1,6 @@
-from Vehicle_Class import Vehicle
+from Vehicle_Class import InvalidVehicleError, Vehicle
+from parkingLot import ParkingFullError, ParkingLot
 from parkingSpot import ParkingSpot
-from parkingLot import ParkingLot
 
 
 def initialize_parking_lot():
@@ -63,9 +63,6 @@ def release_vehicle(parking_lot):
 def main():
     parking_lot = initialize_parking_lot()
 
-    #exception handlers InvalidVehicleError,InvalidParkingSpotError,ParkingFullError    
-
-
     while True:
         display_menu()
 
@@ -94,10 +91,8 @@ def main():
             else:
                 print("Invalid option. Please select from 1 to 6.")
 
-        except (InvalidVehicleError,
-                InvalidParkingSpotError,
-                ParkingFullError) as e:
-            print(f"Error: {e}")
+        except (InvalidVehicleError, ParkingFullError) as error:
+            print(f"Error: {error}")
 
 
 if __name__ == "__main__":

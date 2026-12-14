@@ -1,9 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 
+from Vehicle_Class import InvalidVehicleError, Vehicle
 
 # custom exceptions
-class InvalidVehicleError(Exception):
-    pass
 class InvalidParkingSpotError(Exception):
     pass
 
@@ -20,43 +20,61 @@ class ParkingLot:
         self.lot_number = lot_number
         self.lot_type = lot_type
         self.overflow = []
+        self._occupancy_lock = Lock()
 
     # check open spots in parallel
     def check_available_spots(self, vehicle):
+        if not isinstance(vehicle, Vehicle):
+            raise InvalidVehicleError("Expected a Vehicle.")
+
         def can_fit(spot):
-            return spot.is_available() and spot.size_check(vehicle.size)
+            return spot.is_available() and spot.can_fit(vehicle)
 
         with ThreadPoolExecutor() as executor:
             results = list(executor.map(can_fit, self.spots))
 
         return [spot for spot, ok in zip(self.spots, results) if ok]
 
-    # park a car in the first open spot
+    # park a car in the first compatible open spot
     def assign_vehicle(self, vehicle):
-        available = self.check_available_spots(vehicle)
+        with self._occupancy_lock:
+            available = self.check_available_spots(vehicle)
+            if self._find_vehicle_spot(vehicle.plate) is not None:
+                raise InvalidVehicleError(f"Vehicle already parked: {vehicle.plate}")
+            if not available:
+                self.overflow.append(vehicle)
+                raise ParkingFullError(
+                    f"No compatible spot in lot {self.lot_number} for vehicle {vehicle.plate}."
+                )
 
-        # handle full lot
-        if not available:
-            self.overflow.append(vehicle)
-            raise ParkingFullError(f"Lot {self.lot_number} is full for vehicle {vehicle.plate}.")
-
-        spot = available[0]
-        spot.assign_vehicle(vehicle)
-        return spot
+            spot = available[0]
+            spot.assign_vehicle(vehicle)
+            return spot
 
     # remove a car from its spot
     def release_vehicle(self, plate):
-        for spot in self.spots:
-            if not spot.is_available() and spot.vehicle.plate == plate:
-                spot.release_vehicle()
-                return True
-        return False
+        with self._occupancy_lock:
+            spot = self._find_vehicle_spot(plate)
+            if spot is None:
+                return False
+            spot.release_vehicle()
+            return True
 
     # find which lot and spot a car is in
     def get_vehicle_location(self, plate):
+        spot = self._find_vehicle_spot(plate)
+        if spot is None:
+            return None
+        return {"lot_number": self.lot_number, "lot_type": self.lot_type, "spot_id": spot.id}
+
+    def _find_vehicle_spot(self, plate):
+        if not isinstance(plate, str):
+            return None
+        plate = plate.strip().upper()
         for spot in self.spots:
-            if not spot.is_available() and spot.vehicle.plate == plate:
-                return {"lot_number": self.lot_number, "lot_type": self.lot_type, "spot_id": spot.id}
+            vehicle = spot.vehicle
+            if vehicle is not None and vehicle.plate == plate:
+                return spot
         return None
 
     # show all spots

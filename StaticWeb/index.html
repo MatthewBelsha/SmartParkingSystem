@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>ParkEase | Book a parking spot</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg bg-white border-bottom">
+    <div class="container py-2">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#home" aria-label="ParkEase home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        ParkEase
+      </a>
+      <span class="navbar-text small text-secondary d-none d-sm-inline">Parking, made simple</span>
+    </div>
+  </nav>
+
+  <main class="container py-5" id="home">
+    <div class="row g-4 g-lg-5 align-items-start">
+      <section class="col-lg-7" aria-labelledby="page-title">
+        <div class="mb-4">
+          <span class="eyebrow">YOUR SPACE IS AHEAD</span>
+          <h1 class="display-6 fw-bold mt-2 mb-2" id="page-title">Book a parking spot</h1>
+          <p class="text-secondary mb-0">Enter your vehicle details and choose when you plan to arrive.</p>
+        </div>
+
+        <div class="card booking-card border-0 shadow-sm">
+          <div class="card-body p-4 p-md-5">
+            <div id="form-message" class="alert d-none" role="status" aria-live="polite"></div>
+            <form id="booking-form">
+              <div class="mb-4">
+                <label for="car-number" class="form-label">Car number</label>
+                <input class="form-control form-control-lg text-uppercase" id="car-number" name="carNumber" type="text" placeholder="e.g. ABC 1234" maxlength="15" autocomplete="off" required>
+                <div class="form-text">Enter the license plate exactly as it appears on your vehicle.</div>
+              </div>
+
+              <div class="mb-4">
+                <label for="car-size" class="form-label">Car size</label>
+                <select class="form-select form-select-lg" id="car-size" name="carSize" required>
+                  <option value="" selected disabled>Select your vehicle size</option>
+                  <option value="Small">Small — compact cars</option>
+                  <option value="Medium">Medium — sedans and hatchbacks</option>
+                  <option value="Large">Large — SUVs, vans, and pickups</option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label for="phone-number" class="form-label">Phone number</label>
+                <input class="form-control form-control-lg" id="phone-number" name="phoneNumber" type="tel" placeholder="e.g. +1 555 123 4567" autocomplete="tel" minlength="7" maxlength="24" pattern="[+0-9\(\) .\-]{7,24}" aria-describedby="phone-help" required>
+                <div class="form-text" id="phone-help">We’ll use this number for booking updates.</div>
+              </div>
+
+              <div class="mb-4">
+                <label for="booking-time" class="form-label">Booking time</label>
+                <input class="form-control form-control-lg" id="booking-time" name="bookingTime" type="datetime-local" required>
+                <div class="form-text">Choose your expected arrival date and time.</div>
+              </div>
+
+              <div class="mb-4">
+                <label for="parking-duration" class="form-label">Parking duration</label>
+                <select class="form-select form-select-lg" id="parking-duration" name="parkingDuration" required>
+                  <option value="1" selected>1 hour</option>
+                  <option value="2">2 hours</option>
+                  <option value="4">4 hours</option>
+                  <option value="8">8 hours</option>
+                </select>
+                <div class="form-text">When this time runs out, you can continue booking or mark your parking as ended.</div>
+              </div>
+
+              <button class="btn btn-primary btn-lg w-100" type="submit">Confirm booking <span aria-hidden="true">→</span></button>
+              <p class="small text-secondary text-center mt-3 mb-0">Your booking is saved by the parking service; keep this browser session available to view its status.</p>
+            </form>
+          </div>
+        </div>
+
+        <section id="customer-status" class="customer-status card border-0 shadow-sm mt-4 d-none" aria-labelledby="status-title">
+          <div class="card-body p-4 p-md-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+              <div>
+                <span class="eyebrow">CUSTOMER BOOKING</span>
+                <h2 class="h4 fw-bold mt-2 mb-1" id="status-title">Your parking status</h2>
+                <p class="text-secondary mb-0">This status view is linked to the customer session that registered the booking.</p>
+              </div>
+              <span class="status-badge" id="status-badge" role="status" aria-live="polite">Confirmed</span>
+            </div>
+
+            <div class="countdown-panel mb-4">
+              <div class="small fw-semibold text-secondary mb-3" id="countdown-label">Time until scheduled arrival</div>
+              <div class="countdown-grid" id="countdown-units" aria-label="Countdown to scheduled arrival">
+                <div class="countdown-unit"><span id="countdown-days">--</span><small>Days</small></div>
+                <div class="countdown-unit"><span id="countdown-hours">--</span><small>Hours</small></div>
+                <div class="countdown-unit"><span id="countdown-minutes">--</span><small>Minutes</small></div>
+                <div class="countdown-unit"><span id="countdown-seconds">--</span><small>Seconds</small></div>
+              </div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <div class="booking-detail-label">Vehicle</div>
+                <div class="booking-detail-value" id="status-car-number"></div>
+              </div>
+              <div class="col-sm-6">
+                <div class="booking-detail-label">Booking reference</div>
+                <div class="booking-detail-value" id="status-reference"></div>
+              </div>
+              <div class="col-12">
+                <div class="booking-detail-label">Scheduled arrival</div>
+                <div class="booking-detail-value" id="status-booking-time"></div>
+              </div>
+              <div class="col-12">
+                <div class="booking-detail-label">Parking ends</div>
+                <div class="booking-detail-value" id="status-parking-end"></div>
+              </div>
+            </div>
+            <p class="small text-secondary mt-4 mb-0" id="countdown-note">Countdown uses your device’s local time.</p>
+
+            <div id="timeout-actions" class="timeout-actions d-none mt-4" aria-labelledby="timeout-title">
+              <h3 class="h6 fw-bold mb-1" id="timeout-title">Your parking time has expired</h3>
+              <p class="small text-secondary mb-3">Continue for the same duration, or mark your parking session as ended.</p>
+              <div class="d-flex flex-column flex-sm-row gap-2">
+                <button class="btn btn-primary" id="continue-booking" type="button">Continue booking</button>
+                <button class="btn btn-outline-danger" id="exit-parking" type="button">Exit parking</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="col-lg-5" aria-label="Booking information">
+        <div class="info-panel p-4 p-md-5 mb-4">
+          <div class="info-icon mb-3" aria-hidden="true">⌖</div>
+          <h2 class="h4 fw-bold">A smoother arrival starts here.</h2>
+          <p class="text-secondary mb-4">Reserve your space in a few quick steps and keep your trip moving.</p>
+          <div class="step-row"><span class="step-number">1</span><span>Tell us about your vehicle</span></div>
+          <div class="step-row"><span class="step-number">2</span><span>Pick your arrival time</span></div>
+          <div class="step-row"><span class="step-number">3</span><span>Save your booking reference</span></div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <footer class="container py-4 border-top small text-secondary">
+    <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
+      <span>© <span id="current-year"></span> ParkEase</span>
+      <span>Plan ahead. Park with ease.</span>
+    </div>
+  </footer>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="register.js"></script>
+</body>
+</html>

@@ -1,61 +1,53 @@
-#Parking spot management system
-# This Class is used to manage the parking spots in a parking lot.
-# It keeps track of the available spots, occupied spots, 
-# It provides methods to add or remove vehicles from the parking lot.
-# It will use ID, Size, and Availability of the parking
-#  spots.
+from Vehicle_Class import InvalidVehicleError, SIZE_ORDER, Vehicle
 
-import Vehicle_Class
 
-#Constructor for the ParkingSpot class
 class ParkingSpot:
-    def __init__(self, id, size):
-        
-        #Validates the size and spot_id parameters
-        if size not in ("compact", "medium", "large"):
-            raise ValueError("Size must be 'compact', 'medium', or 'large'.")
-
-        #Validates the spot_id parameter to ensure it is a positive integer
-        if not isinstance(id, int) or id <= 0:
+    def __init__(self, id, size, *, accessible=False):
+        if not isinstance(size, str) or size not in SIZE_ORDER:
+            raise ValueError("Spot size must be compact, medium, or large.")
+        if not isinstance(id, int) or isinstance(id, bool) or id <= 0:
             raise ValueError("Spot ID must be a positive integer.")
+        if not isinstance(accessible, bool):
+            raise ValueError("Spot accessibility must be True or False.")
+
         self.id = id
         self.size = size
-        #initialize the spot as empty
+        self.accessible = accessible
         self.vehicle = None
-    
-    #checks if the parking spot is available
+
     def is_available(self):
         return self.vehicle is None
-    
-    #checks if the vehicle can fit in the parking spot
-    def size_check(self, vehicle_size):
-        sizes = {"compact": 1, "medium": 2, "large": 3}
-        return sizes[vehicle_size] <= sizes[self.size]
 
-    #Checks if the part spot is occupied and returns a valueError if 
-    # the spot is occupied or if the vehicle is too large for the spot
+    def size_check(self, vehicle_size):
+        return SIZE_ORDER[vehicle_size] <= SIZE_ORDER[self.size]
+
+    def can_accommodate(self, vehicle_size, handicap):
+        return self.accessible == handicap and self.size_check(vehicle_size)
+
     def assign_vehicle(self, vehicle):
+        if not isinstance(vehicle, Vehicle):
+            raise InvalidVehicleError(f"Invalid vehicle: {vehicle}")
         if not self.is_available():
             raise ValueError("Parking spot is already occupied.")
-
-        if not self.size_check(vehicle.size):
-            raise ValueError("Vehicle size is too large for this parking spot.")
+        if not self.can_accommodate(vehicle.size, vehicle.handicap):
+            raise ValueError(
+                "This parking spot does not match the vehicle's size or accessibility needs."
+            )
 
         self.vehicle = vehicle
 
-    #Releases the vehicle from the parking spot and returns the vehicle object
     def release_vehicle(self):
         if self.is_available():
             raise ValueError("Parking spot is already empty.")
-        self.vehicle = None
 
+        vehicle = self.vehicle
+        self.vehicle = None
         return vehicle
 
-    #Returns a string representation of the parking spot
-    # including its ID, size, and availability status
     def __str__(self):
         if self.is_available():
             status = "Available"
         else:
-            status = f"Occupied by {self.vehicle.license_plate}"
-        return f"Spot {self.id} ({self.size}): {status}"
+            status = f"Occupied by {self.vehicle.plate}"
+        spot_type = f"{self.size}, accessible" if self.accessible else self.size
+        return f"Spot {self.id} ({spot_type}): {status}"

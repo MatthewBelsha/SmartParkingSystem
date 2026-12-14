@@ -32,6 +32,7 @@ class ParkingSpot:
     def size_check(self, vehicle_size):
         sizes = {"compact": 1, "medium": 2, "large": 3}
         return sizes[vehicle_size] <= sizes[self.size]
+        
 
     #Checks if the part spot is occupied and returns a valueError if 
     # the spot is occupied or if the vehicle is too large for the spot
